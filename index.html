@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Conquest</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg:         #080c14;
+            --bg2:        #0d1422;
+            --bg3:        #111b2e;
+            --panel:      #0a1220;
+            --border:     #1e3358;
+            --border2:    #2a4a7a;
+            --gold:       #c9a84c;
+            --gold2:      #e8c96b;
+            --gold-glow:  rgba(201,168,76,0.25);
+            --red:        #e05252;
+            --blue:       #4f9de8;
+            --green:      #52c07a;
+            --yellow:     #e8b84f;
+            --purple:     #9b72e8;
+            --orange:     #e87e4f;
+            --neutral:    #2a3a55;
+            --text:       #c8d8f0;
+            --text-dim:   #7890b0;
+            --text-bright:#eef4ff;
+            --success:    #52c07a;
+            --danger:     #e05252;
+            --radius:     6px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Rajdhani', sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* ── STAR FIELD ─────────────────────────────────────────── */
+        #stars {
+            position: fixed; inset: 0; pointer-events: none; z-index: 0;
+            background: radial-gradient(ellipse at 20% 30%, #0d1f3c 0%, transparent 60%),
+                        radial-gradient(ellipse at 80% 70%, #0a1830 0%, transparent 60%),
+                        var(--bg);
+        }
+        #stars::before, #stars::after {
+            content: '';
+            position: absolute; inset: 0;
+            background-image:
+                radial-gradient(1px 1px at 10% 15%, rgba(200,220,255,0.5) 0%, transparent 100%),
+                radial-gradient(1px 1px at 30% 45%, rgba(200,220,255,0.4) 0%, transparent 100%),
+                radial-gradient(1px 1px at 55% 20%, rgba(200,220,255,0.6) 0%, transparent 100%),
+                radial-gradient(1px 1px at 75% 65%, rgba(200,220,255,0.3) 0%, transparent 100%),
+                radial-gradient(1px 1px at 90% 10%, rgba(200,220,255,0.5) 0%, transparent 100%),
+                radial-gradient(1.5px 1.5px at 20% 80%, rgba(200,220,255,0.4) 0%, transparent 100%),
+                radial-gradient(1px 1px at 45% 90%, rgba(200,220,255,0.3) 0%, transparent 100%),
+                radial-gradient(1px 1px at 65% 35%, rgba(200,220,255,0.5) 0%, transparent 100%),
+                radial-gradient(1px 1px at 85% 85%, rgba(200,220,255,0.4) 0%, transparent 100%),
+                radial-gradient(1px 1px at 5% 55%, rgba(200,220,255,0.3) 0%, transparent 100%),
+                radial-gradient(1px 1px at 50% 5%,  rgba(200,220,255,0.6) 0%, transparent 100%),
+                radial-gradient(1.5px 1.5px at 35% 70%, rgba(200,220,255,0.4) 0%, transparent 100%);
+        }
+        #stars::after {
+            background-image:
+                radial-gradient(1px 1px at 15% 25%, rgba(200,220,255,0.3) 0%, transparent 100%),
+                radial-gradient(1px 1px at 40% 60%, rgba(200,220,255,0.5) 0%, transparent 100%),
+                radial-gradient(1px 1px at 70% 40%, rgba(200,220,255,0.4) 0%, transparent 100%),
+                radial-gradient(1px 1px at 92% 50%, rgba(200,220,255,0.3) 0%, transparent 100%),
+                radial-gradient(1px 1px at 25% 95%, rgba(200,220,255,0.5) 0%, transparent 100%),
+                radial-gradient(1px 1px at 60% 75%, rgba(200,220,255,0.4) 0%, transparent 100%),
+                radial-gradient(1.5px 1.5px at 80% 20%, rgba(200,220,255,0.6) 0%, transparent 100%);
+            animation: twinkle 4s ease-in-out infinite alternate;
+        }
+        @keyframes twinkle {
+            from { opacity: 0.6; }
+            to   { opacity: 1;   }
+        }
+
+        /* ── HOMEPAGE ────────────────────────────────────────────── */
+        #homepage {
+            position: fixed; inset: 0; z-index: 50;
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            gap: 0;
+            background: radial-gradient(ellipse at 50% 30%, #0d1f3c 0%, #080c14 70%);
+            animation: fadeIn 0.6s ease;
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .home-deco {
+            position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+        }
+        .home-deco::before {
+            content: '';
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 700px; height: 700px;
+            transform: translate(-50%, -55%);
+            border-radius: 50%;
+            background: radial-gradient(ellipse, rgba(201,168,76,0.06) 0%, transparent 70%);
+            animation: pulse-glow 3s ease-in-out infinite alternate;
+        }
+        @keyframes pulse-glow {
+            from { opacity: 0.5; transform: translate(-50%,-55%) scale(1); }
+            to   { opacity: 1;   transform: translate(-50%,-55%) scale(1.08); }
+        }
+        .home-ring {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -60%);
+            width: 420px; height: 420px;
+            border-radius: 50%;
+            border: 1px solid rgba(201,168,76,0.15);
+            animation: spin 20s linear infinite;
+        }
+        .home-ring::after {
+            content: '';
+            position: absolute;
+            top: -4px; left: 50%;
+            width: 8px; height: 8px;
+            background: var(--gold);
+            border-radius: 50%;
+            box-shadow: 0 0 12px var(--gold);
+        }
+        @keyframes spin { from { transform: translate(-50%,-60%) rotate(0deg); } to { transform: translate(-50%,-60%) rotate(360deg); } }
+
+        .home-logo {
+            position: relative;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+        .home-logo-sup {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 8px;
+            text-transform: uppercase;
+            color: var(--gold);
+            opacity: 0.8;
+            display: block;
+            margin-bottom: 6px;
+            animation: slideDown 0.8s ease both;
+        }
+        .home-logo h1 {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(42px, 8vw, 80px);
+            font-weight: 900;
+            letter-spacing: 4px;
+            line-height: 1;
+            background: linear-gradient(180deg, #e8d090 0%, #c9a84c 50%, #8a6a1a 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: none;
+            filter: drop-shadow(0 0 30px rgba(201,168,76,0.4));
+            animation: slideDown 0.8s ease 0.1s both;
+        }
+        .home-logo-sub {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 14px;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            display: block;
+            margin-top: 10px;
+            animation: slideDown 0.8s ease 0.2s both;
+        }
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to   { opacity: 1; transform: translateY(0);     }
+        }
+
+        .home-divider {
+            width: 240px; height: 1px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            margin: 24px auto;
+            animation: fadeIn 1s ease 0.3s both;
+        }
+
+        .home-config {
+            width: min(460px, 92vw);
+            background: rgba(10,18,32,0.85);
+            border: 1px solid var(--border2);
+            border-radius: 12px;
+            padding: 28px 32px;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 0 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(201,168,76,0.08) inset;
+            animation: fadeIn 0.8s ease 0.4s both;
+        }
+
+        .config-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .config-item {
+            display: flex; flex-direction: column; gap: 7px;
+        }
+        .config-item.full { grid-column: 1 / -1; }
+        .config-label {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--gold);
+            opacity: 0.8;
+        }
+        .config-select {
+            appearance: none;
+            background: var(--bg3);
+            border: 1px solid var(--border2);
+            border-radius: var(--radius);
+            color: var(--text-bright);
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            padding: 10px 14px;
+            cursor: pointer;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23c9a84c' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 36px;
+        }
+        .config-select:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold-glow); }
+        .config-select option { background: #111b2e; }
+
+        .player-preview {
+            display: flex; gap: 8px; flex-wrap: wrap;
+            margin-bottom: 20px;
+            min-height: 36px;
+            align-items: center;
+        }
+        .player-badge {
+            display: flex; align-items: center; gap: 6px;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            border: 1px solid rgba(255,255,255,0.1);
+            animation: popIn 0.3s ease both;
+            white-space: nowrap;
+        }
+        .player-badge .dot { width: 8px; height: 8px; border-radius: 50%; }
+        @keyframes popIn { from { opacity:0; transform: scale(0.7); } to { opacity:1; transform: scale(1); } }
+
+        .btn-start {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #b8901e, #c9a84c, #e8c96b, #c9a84c);
+            background-size: 200% 200%;
+            border: none;
+            border-radius: var(--radius);
+            color: #0a0800;
+            font-family: 'Cinzel', serif;
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.2s, background-position 0.4s;
+            box-shadow: 0 0 30px rgba(201,168,76,0.3), 0 4px 15px rgba(0,0,0,0.4);
+            text-transform: uppercase;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-start::after {
+            content: '';
+            position: absolute; inset: 0;
+            background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.2) 50%, transparent 100%);
+            transform: translateX(-100%);
+            transition: transform 0.4s;
+        }
+        .btn-start:hover { transform: translateY(-2px); box-shadow: 0 0 50px rgba(201,168,76,0.5), 0 8px 25px rgba(0,0,0,0.5); background-position: 100% 0; }
+        .btn-start:hover::after { transform: translateX(100%); }
+        .btn-start:active { transform: translateY(0); }
+
+        /* ── MAIN GAME LAYOUT ─────────────────────────────────────── */
+        #game-wrapper {
+            display: none;
+            position: fixed; inset: 0; z-index: 10;
+            flex-direction: column;
+        }
+        #game-wrapper.visible { display: flex; animation: fadeIn 0.5s ease; }
+
+        /* Top HUD */
+        #top-hud {
+            height: 56px;
+            background: rgba(8,12,20,0.95);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            gap: 16px;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 20;
+        }
+        .hud-title {
+            font-family: 'Cinzel', serif;
+            font-size: 18px;
+            font-weight: 700;
+            background: linear-gradient(180deg, #e8d090, #c9a84c);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+            letter-spacing: 2px;
+            flex-shrink: 0;
+        }
+        .hud-sep { width: 1px; height: 28px; background: var(--border2); flex-shrink: 0; }
+
+        .hud-turn-info {
+            display: flex; align-items: center; gap: 10px; flex: 1;
+        }
+        .hud-player-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; box-shadow: 0 0 8px currentColor; }
+        .hud-player-name {
+            font-size: 16px; font-weight: 700; letter-spacing: 1px;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .hud-player-type {
+            font-size: 10px; letter-spacing: 2px; color: var(--text-dim);
+            text-transform: uppercase; flex-shrink: 0;
+        }
+        .hud-ap-wrap {
+            display: flex; align-items: center; gap: 8px;
+            background: var(--bg3);
+            border: 1px solid var(--border2);
+            border-radius: 20px;
+            padding: 4px 14px;
+            flex-shrink: 0;
+        }
+        .hud-ap-label { font-size: 10px; letter-spacing: 2px; color: var(--text-dim); text-transform: uppercase; }
+        .hud-ap-val { font-size: 22px; font-weight: 700; color: var(--success); font-family: 'Cinzel', serif; min-width: 32px; text-align: center; transition: all 0.2s; }
+        .hud-ap-val.changed { animation: apPop 0.3s ease; }
+        @keyframes apPop { 0%,100%{transform:scale(1)} 50%{transform:scale(1.4)} }
+
+        .hud-buttons { display: flex; gap: 8px; flex-shrink: 0; }
+
+        .btn-hud {
+            padding: 7px 16px;
+            border: 1px solid var(--border2);
+            border-radius: var(--radius);
+            background: var(--bg3);
+            color: var(--text);
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 13px; font-weight: 700;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.15s;
+            text-transform: uppercase;
+        }
+        .btn-hud:hover:not(:disabled) { background: var(--border); color: var(--text-bright); }
+        .btn-hud:disabled { opacity: 0.35; cursor: not-allowed; }
+        .btn-hud.end-turn {
+            background: linear-gradient(135deg, #1a3a1a, #1e4a1e);
+            border-color: var(--success);
+            color: var(--success);
+        }
+        .btn-hud.end-turn:hover:not(:disabled) {
+            background: linear-gradient(135deg, #1e4a1e, #2a6a2a);
+            box-shadow: 0 0 20px rgba(82,192,122,0.3);
+        }
+        .btn-hud.menu { border-color: var(--gold); color: var(--gold); }
+        .btn-hud.menu:hover { background: rgba(201,168,76,0.1); box-shadow: 0 0 15px rgba(201,168,76,0.2); }
+
+        /* Body: canvas + side panel */
+        #game-body {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+            position: relative;
+        }
+
+        #game-canvas-wrap {
+            flex: 1;
+            position: relative;
+            background: radial-gradient(ellipse at 50% 50%, #0d1a2e 0%, #080c14 100%);
+        }
+        canvas {
+            cursor: pointer;
+            display: block;
+        }
+
+        /* Action hint banner */
+        #action-banner {
+            position: absolute;
+            bottom: 16px; left: 50%; transform: translateX(-50%);
+            background: rgba(8,12,20,0.9);
+            border: 1px solid var(--border2);
+            border-radius: 20px;
+            padding: 8px 20px;
+            font-size: 13px; font-weight: 600; letter-spacing: 1px;
+            color: var(--text-dim);
+            text-align: center;
+            pointer-events: none;
+            backdrop-filter: blur(8px);
+            white-space: nowrap;
+            max-width: 90%;
+            text-overflow: ellipsis;
+            overflow: hidden;
+            transition: opacity 0.3s;
+        }
+        #action-banner.highlight { color: var(--gold); border-color: var(--gold); }
+        #action-banner.danger { color: var(--red); border-color: var(--red); }
+
+        /* Side Panel */
+        #side-panel {
+            width: 280px;
+            flex-shrink: 0;
+            background: rgba(8,12,20,0.97);
+            border-left: 1px solid var(--border);
+            display: flex; flex-direction: column;
+            overflow: hidden;
+            transition: width 0.3s ease;
+        }
+
+        .panel-section {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border);
+        }
+        .panel-section-title {
+            font-size: 9px; font-weight: 700; letter-spacing: 3px;
+            text-transform: uppercase; color: var(--gold); opacity: 0.7;
+            margin-bottom: 10px;
+        }
+
+        /* Scoreboard / players */
+        .player-row {
+            display: flex; align-items: center; gap: 10px;
+            padding: 7px 10px;
+            border-radius: var(--radius);
+            margin-bottom: 4px;
+            border: 1px solid transparent;
+            transition: all 0.3s;
+        }
+        .player-row.active {
+            background: rgba(255,255,255,0.05);
+            border-color: var(--border2);
+        }
+        .player-row.eliminated { opacity: 0.35; }
+        .p-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+        .p-name { flex: 1; font-size: 14px; font-weight: 600; }
+        .p-tag { font-size: 9px; letter-spacing: 1px; color: var(--text-dim); text-transform: uppercase; }
+        .p-territories {
+            font-size: 13px; font-weight: 700; color: var(--text-bright);
+            min-width: 28px; text-align: right;
+        }
+        .p-bar-wrap { width: 100%; height: 3px; background: var(--border); border-radius: 2px; margin-top: 3px; }
+        .p-bar { height: 100%; border-radius: 2px; transition: width 0.5s ease; }
+
+        /* Combat log */
+        #log-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px 0;
+            scrollbar-width: thin; scrollbar-color: var(--border2) transparent;
+        }
+        #log-list::-webkit-scrollbar { width: 4px; }
+        #log-list::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+        .log-item {
+            padding: 6px 16px;
+            font-size: 12px;
+            line-height: 1.5;
+            border-left: 2px solid transparent;
+            color: var(--text-dim);
+            animation: logSlide 0.3s ease;
+        }
+        @keyframes logSlide { from { opacity:0; transform:translateX(10px); } to { opacity:1; transform:translateX(0); } }
+        .log-item.attack { border-color: var(--red); color: #e88; }
+        .log-item.success { border-color: var(--success); color: #8e8; }
+        .log-item.fortify { border-color: var(--blue); color: #8ae; }
+        .log-item.turn { border-color: var(--gold); color: var(--gold); font-weight: 600; opacity: 0.8; }
+
+        /* Mobile: panel toggle */
+        #panel-toggle {
+            display: none;
+            position: absolute;
+            right: 0; top: 50%;
+            transform: translateY(-50%);
+            background: var(--bg3);
+            border: 1px solid var(--border2);
+            border-right: none;
+            border-radius: 6px 0 0 6px;
+            padding: 8px 5px;
+            cursor: pointer;
+            z-index: 5;
+            writing-mode: vertical-rl;
+            font-size: 10px;
+            letter-spacing: 2px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+        }
+
+        /* ── MODALS ─────────────────────────────────────────────── */
+        .modal-overlay {
+            position: fixed; inset: 0; z-index: 100;
+            background: rgba(0,0,0,0.85);
+            display: none; justify-content: center; align-items: center;
+            backdrop-filter: blur(4px);
+        }
+        .modal-overlay.open { display: flex; animation: fadeIn 0.3s ease; }
+
+        .modal-box {
+            background: var(--panel);
+            border: 1px solid var(--border2);
+            border-radius: 12px;
+            padding: 40px 48px;
+            text-align: center;
+            max-width: 480px; width: 92%;
+            box-shadow: 0 0 80px rgba(0,0,0,0.7), 0 0 0 1px rgba(201,168,76,0.1) inset;
+            animation: modalPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes modalPop { from { opacity:0; transform: scale(0.8) translateY(20px); } to { opacity:1; transform: scale(1) translateY(0); } }
+
+        .modal-icon { font-size: 56px; margin-bottom: 16px; filter: drop-shadow(0 0 20px currentColor); }
+        .modal-title {
+            font-family: 'Cinzel', serif;
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(180deg, #e8d090, #c9a84c);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+            margin-bottom: 8px;
+        }
+        .modal-sub { font-size: 15px; color: var(--text-dim); margin-bottom: 28px; letter-spacing: 1px; }
+        .modal-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+        .modal-btns .btn-start { max-width: 200px; flex: 1; padding: 12px; font-size: 15px; letter-spacing: 2px; }
+        .btn-secondary {
+            flex: 1; max-width: 180px;
+            padding: 12px;
+            background: var(--bg3);
+            border: 1px solid var(--border2);
+            border-radius: var(--radius);
+            color: var(--text);
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 15px; font-weight: 700; letter-spacing: 2px;
+            cursor: pointer; text-transform: uppercase;
+            transition: all 0.15s;
+        }
+        .btn-secondary:hover { background: var(--border); color: var(--text-bright); }
+
+        /* ── COMBAT FLASH ───────────────────────────────────────── */
+        #combat-flash {
+            position: fixed; inset: 0; z-index: 80;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.15s;
+        }
+        #combat-flash.attack-flash { background: rgba(224,82,82,0.12); opacity: 1; }
+        #combat-flash.success-flash { background: rgba(82,192,122,0.12); opacity: 1; }
+
+        /* ── TOOLTIP ─────────────────────────────────────────────── */
+        #hex-tooltip {
+            position: fixed;
+            background: rgba(10,18,32,0.97);
+            border: 1px solid var(--border2);
+            border-radius: var(--radius);
+            padding: 8px 12px;
+            font-size: 12px;
+            pointer-events: none;
+            z-index: 30;
+            display: none;
+            white-space: nowrap;
+        }
+        .tt-line { display: flex; gap: 8px; align-items: center; margin-bottom: 3px; }
+        .tt-dot { width: 8px; height: 8px; border-radius: 50%; }
+        .tt-label { color: var(--text-dim); font-size: 10px; letter-spacing: 1px; }
+        .tt-val { color: var(--text-bright); font-weight: 700; }
+
+        /* ── RESPONSIVE ─────────────────────────────────────────── */
+        @media (max-width: 640px) {
+            #side-panel { width: 0; position: absolute; right: 0; top: 0; bottom: 0; z-index: 15; transition: width 0.3s ease; }
+            #side-panel.open { width: 260px; }
+            #panel-toggle { display: block; }
+            .hud-title { display: none; }
+            .hud-sep { display: none; }
+            .hud-player-type { display: none; }
+            .btn-hud.menu span { display: none; }
+        }
+        @media (max-width: 400px) {
+            .hud-ap-label { display: none; }
+            #top-hud { padding: 0 10px; gap: 10px; }
+        }
+    </style>
+</head>
+<body>
+<div id="stars"></div>
+
+<!-- ── HOMEPAGE ─────────────────────────────────── -->
+<div id="homepage">
+    <div class="home-deco">
+        <div class="home-ring"></div>
+    </div>
+
+    <div class="home-logo">
+        <span class="home-logo-sup">Strategic Board Game</span>
+        <h1>Global Conquest</h1>
+        <span class="home-logo-sub">Command · Conquer · Dominate</span>
+    </div>
+
+    <div class="home-divider"></div>
+
+    <div class="home-config">
+        <div class="config-grid">
+            <div class="config-item">
+                <label class="config-label">Human Players</label>
+                <select class="config-select" id="human-count">
+                    <option value="1">1 Human</option>
+                    <option value="2">2 Humans</option>
+                    <option value="3">3 Humans</option>
+                </select>
+            </div>
+            <div class="config-item">
+                <label class="config-label">AI Opponents</label>
+                <select class="config-select" id="ai-count">
+                    <option value="1">1 AI</option>
+                    <option value="2">2 AIs</option>
+                    <option value="3" selected>3 AIs</option>
+                </select>
+            </div>
+            <div class="config-item full">
+                <label class="config-label">Map Size</label>
+                <select class="config-select" id="map-size">
+                    <option value="4">Small — 37 Territories</option>
+                    <option value="5" selected>Medium — 61 Territories</option>
+                    <option value="6">Large — 91 Territories</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="player-preview" id="player-preview"></div>
+
+        <button class="btn-start" onclick="launchGame()">⚔ Begin Campaign</button>
+    </div>
+</div>
+
+<!-- ── GAME SCREEN ───────────────────────────────── -->
+<div id="game-wrapper">
+    <!-- Top HUD -->
+    <div id="top-hud">
+        <span class="hud-title">⚔ Conquest</span>
+        <div class="hud-sep"></div>
+
+        <div class="hud-turn-info">
+            <div class="hud-player-dot" id="hud-dot"></div>
+            <span class="hud-player-name" id="hud-name">—</span>
+            <span class="hud-player-type" id="hud-type">—</span>
+        </div>
+
+        <div class="hud-ap-wrap">
+            <span class="hud-ap-label">AP</span>
+            <span class="hud-ap-val" id="hud-ap">—</span>
+        </div>
+
+        <div class="hud-buttons">
+            <button class="btn-hud end-turn" id="end-turn-btn" onclick="endTurn()" disabled>End Turn</button>
+            <button class="btn-hud menu" onclick="showMenu()">☰ <span>Menu</span></button>
+        </div>
+    </div>
+
+    <!-- Body -->
+    <div id="game-body">
+        <div id="game-canvas-wrap">
+            <canvas id="gameCanvas"></canvas>
+            <div id="action-banner">Select one of your territories to begin</div>
+            <button id="panel-toggle" onclick="togglePanel()">Scores</button>
+        </div>
+
+        <div id="side-panel">
+            <div class="panel-section">
+                <div class="panel-section-title">Standings</div>
+                <div id="scoreboard"></div>
+            </div>
+
+            <div class="panel-section" style="flex:0; border-bottom:none;">
+                <div class="panel-section-title">Battle Log</div>
+            </div>
+            <div id="log-list"></div>
+        </div>
+    </div>
+</div>
+
+<!-- ── COMBAT FLASH ──────────────────────────────── -->
+<div id="combat-flash"></div>
+
+<!-- ── TOOLTIP ───────────────────────────────────── -->
+<div id="hex-tooltip">
+    <div class="tt-line"><div class="tt-dot" id="tt-dot"></div><span class="tt-val" id="tt-owner">—</span></div>
+    <div class="tt-line"><span class="tt-label">Troops:</span><span class="tt-val" id="tt-troops">—</span></div>
+</div>
+
+<!-- ── WIN MODAL ─────────────────────────────────── -->
+<div class="modal-overlay" id="win-modal">
+    <div class="modal-box">
+        <div class="modal-icon" id="win-icon">👑</div>
+        <div class="modal-title" id="win-title">Victory!</div>
+        <div class="modal-sub" id="win-sub">A supreme commander has emerged</div>
+        <div class="modal-btns">
+            <button class="btn-start" onclick="replayGame()">⚔ Play Again</button>
+            <button class="btn-secondary" onclick="goHome()">◀ Main Menu</button>
+        </div>
+    </div>
+</div>
+
+<!-- ── MENU MODAL ────────────────────────────────── -->
+<div class="modal-overlay" id="menu-modal">
+    <div class="modal-box">
+        <div class="modal-title" style="font-size:24px; margin-bottom:20px;">Game Menu</div>
+        <div class="modal-btns" style="flex-direction:column; align-items:center;">
+            <button class="btn-start" style="max-width:100%; width:100%;" onclick="closeMenu(); endTurn();">Resume Game</button>
+            <button class="btn-secondary" style="max-width:100%; width:100%; margin-top:8px;" onclick="closeMenu(); replayGame();">Restart Map</button>
+            <button class="btn-secondary" style="max-width:100%; width:100%; margin-top:8px;" onclick="goHome();">◀ Main Menu</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  HEX GRID MATH
+// ═══════════════════════════════════════════════════════
+const canvas = document.getElementById('gameCanvas');
+const ctx    = canvas.getContext('2d');
+
+let hexSize = 38;
+
+const PLAYER_COLORS = {
+    0: '#2a3a55',
+    1: '#e05252',
+    2: '#4f9de8',
+    3: '#52c07a',
+    4: '#e8b84f',
+    5: '#9b72e8',
+    6: '#e87e4f'
+};
+const PLAYER_NAMES_COLORS = Object.values(PLAYER_COLORS).slice(1);
+
+function hexToPixel(q, r) {
+    const x = hexSize * Math.sqrt(3) * (q + r / 2);
+    const y = hexSize * 3 / 2 * r;
+    return { x: x + canvas.width / 2, y: y + canvas.height / 2 };
+}
+function pixelToHex(x, y) {
+    x -= canvas.width / 2; y -= canvas.height / 2;
+    const q = (Math.sqrt(3)/3 * x - 1/3 * y) / hexSize;
+    const r = (2/3 * y) / hexSize;
+    return hexRound(q, r);
+}
+function hexRound(q, r) {
+    let s = -q-r, rq=Math.round(q), rr=Math.round(r), rs=Math.round(s);
+    const qd=Math.abs(rq-q), rd=Math.abs(rr-r), sd=Math.abs(rs-s);
+    if (qd>rd && qd>sd) rq=-rr-rs; else if (rd>sd) rr=-rq-rs;
+    return {q:rq, r:rr};
+}
+function getNeighbors(q, r) {
+    return [{q:q+1,r},{q:q+1,r:r-1},{q,r:r-1},{q:q-1,r},{q:q-1,r:r+1},{q,r:r+1}];
+}
+function hexDistance(a, b) {
+    return (Math.abs(a.q-b.q)+Math.abs(a.q+a.r-b.q-b.r)+Math.abs(a.r-b.r))/2;
+}
+
+// ═══════════════════════════════════════════════════════
+//  DRAWING
+// ═══════════════════════════════════════════════════════
+function drawHex(q, r, owner, troops, isSelected, isAttackable) {
+    const {x, y} = hexToPixel(q, r);
+    const baseColor = PLAYER_COLORS[owner];
+
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+        const angle = 2*Math.PI/6*(i-0.5);
+        const px = x + hexSize * Math.cos(angle);
+        const py = y + hexSize * Math.sin(angle);
+        i === 0 ? ctx.moveTo(px,py) : ctx.lineTo(px,py);
+    }
+    ctx.closePath();
+
+    // Fill
+    if (isSelected) {
+        ctx.fillStyle = lighten(baseColor, 0.35);
+    } else if (isAttackable) {
+        ctx.fillStyle = lighten(baseColor, 0.1);
+    } else {
+        ctx.fillStyle = baseColor;
+    }
+    ctx.fill();
+
+    // Inner glow for selected
+    if (isSelected) {
+        ctx.save();
+        ctx.clip();
+        const grad = ctx.createRadialGradient(x, y, 0, x, y, hexSize);
+        grad.addColorStop(0, 'rgba(255,255,255,0.2)');
+        grad.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.restore();
+    }
+
+    // Stroke
+    if (isSelected) {
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#ffffff';
+        ctx.shadowColor = '#ffffff';
+        ctx.shadowBlur = 12;
+    } else if (isAttackable) {
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#ff4444';
+        ctx.shadowColor = '#ff4444';
+        ctx.shadowBlur = 8;
+    } else {
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+        ctx.shadowBlur = 0;
+    }
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // Troop badge
+    if (troops > 0) {
+        const badgeR = Math.min(hexSize * 0.35, 14 + (troops >= 10 ? 4 : 0));
+        ctx.beginPath();
+        ctx.arc(x, y, badgeR, 0, Math.PI*2);
+        ctx.fillStyle = isSelected ? 'rgba(0,0,0,0.6)' : 'rgba(0,0,0,0.75)';
+        ctx.fill();
+        ctx.strokeStyle = isSelected ? 'rgba(255,255,255,0.5)' : 'rgba(255,255,255,0.2)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `bold ${troops >= 10 ? 11 : 13}px Rajdhani, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(troops, x, y+0.5);
+    }
+}
+
+function lighten(hex, amt) {
+    let r=parseInt(hex.slice(1,3),16), g=parseInt(hex.slice(3,5),16), b=parseInt(hex.slice(5,7),16);
+    r=Math.min(255,r+Math.round(255*amt)); g=Math.min(255,g+Math.round(255*amt)); b=Math.min(255,b+Math.round(255*amt));
+    return `rgb(${r},${g},${b})`;
+}
+
+function drawMap() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // subtle grid fog
+    const grad = ctx.createRadialGradient(canvas.width/2, canvas.height/2, 0, canvas.width/2, canvas.height/2, canvas.width*0.6);
+    grad.addColorStop(0, 'rgba(13,26,46,0.3)');
+    grad.addColorStop(1, 'rgba(8,12,20,0.8)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    const player = players[currentPlayerIdx];
+    const attackable = new Set();
+    if (selectedHex && player && player.type === 'human') {
+        getNeighbors(selectedHex.q, selectedHex.r).forEach(n => {
+            const h = map.get(`${n.q},${n.r}`);
+            if (h && h.owner !== player.id) attackable.add(`${n.q},${n.r}`);
+        });
+    }
+
+    for (let [key, hex] of map.entries()) {
+        const isSel = selectedHex && selectedHex.q===hex.q && selectedHex.r===hex.r;
+        const isAtt = attackable.has(key);
+        drawHex(hex.q, hex.r, hex.owner, hex.troops, isSel, isAtt);
+    }
+}
+
+function resizeCanvas() {
+    const wrap = document.getElementById('game-canvas-wrap');
+    canvas.width  = wrap.clientWidth;
+    canvas.height = wrap.clientHeight;
+    computeHexSize();
+    drawMap();
+}
+function computeHexSize() {
+    const side = Math.min(canvas.width, canvas.height);
+    const rad  = parseInt(document.getElementById('map-size').value) || 5;
+    hexSize = Math.max(20, Math.min(48, Math.floor(side / (rad * 2.8 + 2))));
+}
+window.addEventListener('resize', resizeCanvas);
+
+// ═══════════════════════════════════════════════════════
+//  GAME STATE
+// ═══════════════════════════════════════════════════════
+let map = new Map();
+let players = [];
+let currentPlayerIdx = 0;
+let actionPoints = 0;
+let selectedHex  = null;
+let isAnimating  = false;
+let totalHexes   = 0;
+
+function log(msg, type='') {
+    const list = document.getElementById('log-list');
+    const el = document.createElement('div');
+    el.className = 'log-item ' + type;
+    el.textContent = msg;
+    list.prepend(el);
+    if (list.children.length > 80) list.removeChild(list.lastChild);
+}
+
+function startGame(humanCount, aiCount, mapRadius) {
+    players = [];
+    for (let i=1;i<=humanCount;i++) players.push({id:i, type:'human', color:PLAYER_COLORS[i], name:`Player ${i}`});
+    for (let i=1;i<=aiCount;i++) players.push({id:humanCount+i, type:'ai', color:PLAYER_COLORS[humanCount+i], name:`AI ${i}`});
+
+    generateMap(mapRadius);
+    totalHexes = map.size;
+    currentPlayerIdx = 0;
+    selectedHex = null;
+    isAnimating = false;
+    document.getElementById('log-list').innerHTML = '';
+    log('Campaign begins!', 'turn');
+    resizeCanvas();
+    updateScoreboard();
+    startTurn();
+}
+
+function generateMap(radius) {
+    map.clear();
+    let hexList = [];
+    for (let q=-radius;q<=radius;q++) {
+        for (let r=Math.max(-radius,-q-radius); r<=Math.min(radius,-q+radius); r++) {
+            const hex = {q, r, owner:0, troops:0};
+            map.set(`${q},${r}`, hex);
+            hexList.push(hex);
+        }
+    }
+    hexList.sort(()=>Math.random()-0.5);
+    let pIdx = 0;
+    for (let hex of hexList) {
+        if (pIdx < players.length) {
+            hex.owner = players[pIdx].id;
+            hex.troops = Math.floor(Math.random()*3)+1;
+            pIdx++;
+            if (pIdx >= players.length) pIdx = 0;
+        }
+    }
+}
+
+function calculateAP(player) {
+    let territories = 0;
+    for (let hex of map.values()) if (hex.owner===player.id) territories++;
+    if (territories===0) return 0;
+    return Math.max(3, Math.floor(territories/3));
+}
+
+function checkWinCondition() {
+    const alive = new Set();
+    for (let hex of map.values()) if (hex.owner!==0) alive.add(hex.owner);
+    if (alive.size===1) {
+        const winnerId = Array.from(alive)[0];
+        const winner = players.find(p=>p.id===winnerId);
+        showWin(winner);
+        return true;
+    }
+    return false;
+}
+
+function updateScoreboard() {
+    const board = document.getElementById('scoreboard');
+    board.innerHTML = '';
+    const counts = {};
+    for (let hex of map.values()) counts[hex.owner] = (counts[hex.owner]||0)+1;
+    const sorted = [...players].sort((a,b)=>(counts[b.id]||0)-(counts[a.id]||0));
+    sorted.forEach(p => {
+        const t = counts[p.id]||0;
+        const pct = totalHexes ? (t/totalHexes*100).toFixed(0) : 0;
+        const isActive = players[currentPlayerIdx]&&players[currentPlayerIdx].id===p.id;
+        const el = document.createElement('div');
+        el.className = 'player-row' + (isActive?' active':'') + (t===0?' eliminated':'');
+        el.innerHTML = `
+            <div class="p-dot" style="background:${p.color};box-shadow:0 0 6px ${p.color}"></div>
+            <div style="flex:1;min-width:0">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                    <span class="p-name">${p.name}</span>
+                    <span class="p-territories">${t}</span>
+                </div>
+                <div class="p-bar-wrap"><div class="p-bar" style="width:${pct}%;background:${p.color}"></div></div>
+            </div>
+            <span class="p-tag">${p.type==='ai'?'CPU':'HUM'}</span>`;
+        board.appendChild(el);
+    });
+}
+
+function updateHUD() {
+    const player = players[currentPlayerIdx];
+    const dot  = document.getElementById('hud-dot');
+    const name = document.getElementById('hud-name');
+    const type = document.getElementById('hud-type');
+    const ap   = document.getElementById('hud-ap');
+    const btn  = document.getElementById('end-turn-btn');
+
+    dot.style.background = player.color;
+    dot.style.boxShadow  = `0 0 8px ${player.color}`;
+    dot.style.color      = player.color;
+    name.textContent     = player.name;
+    name.style.color     = player.color;
+    type.textContent     = player.type==='ai'?'AI Opponent':'Human';
+
+    const oldAP = parseInt(ap.textContent)||0;
+    ap.textContent = actionPoints;
+    if (oldAP !== actionPoints) { ap.classList.add('changed'); setTimeout(()=>ap.classList.remove('changed'),300); }
+
+    btn.disabled = (player.type!=='human');
+
+    updateActionBanner();
+    updateScoreboard();
+}
+
+function updateActionBanner() {
+    const banner = document.getElementById('action-banner');
+    const player = players[currentPlayerIdx];
+    if (player.type==='ai') {
+        banner.textContent = `${player.name} is planning...`;
+        banner.className = '';
+        return;
+    }
+    if (!selectedHex) {
+        banner.textContent = 'Select one of your territories to begin';
+        banner.className = '';
+    } else {
+        banner.textContent = 'Click again to Fortify (+1 troop) · Click adjacent enemy to Invade';
+        banner.className = 'highlight';
+    }
+}
+
+function startTurn() {
+    if (checkWinCondition()) return;
+    let player = players[currentPlayerIdx];
+    actionPoints = calculateAP(player);
+    if (actionPoints===0) { endTurn(); return; }
+    selectedHex = null;
+    log(`── ${player.name}'s turn (${actionPoints} AP)`, 'turn');
+    drawMap();
+    updateHUD();
+    if (player.type==='ai') setTimeout(playAI, 700);
+}
+
+function endTurn() {
+    if (isAnimating) return;
+    currentPlayerIdx = (currentPlayerIdx+1) % players.length;
+    startTurn();
+}
+
+// ═══════════════════════════════════════════════════════
+//  INTERACTION
+// ═══════════════════════════════════════════════════════
+canvas.addEventListener('mousemove', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const coord = pixelToHex(e.clientX-rect.left, e.clientY-rect.top);
+    const hex = map.get(`${coord.q},${coord.r}`);
+    const tt = document.getElementById('hex-tooltip');
+    if (hex) {
+        const owner = hex.owner===0 ? 'Neutral' : (players.find(p=>p.id===hex.owner)||{name:'?'}).name;
+        const col   = PLAYER_COLORS[hex.owner]||'#888';
+        document.getElementById('tt-dot').style.background = col;
+        document.getElementById('tt-owner').textContent = owner;
+        document.getElementById('tt-troops').textContent = hex.troops;
+        tt.style.left = (e.clientX+14)+'px';
+        tt.style.top  = (e.clientY-10)+'px';
+        tt.style.display = 'block';
+    } else {
+        tt.style.display = 'none';
+    }
+});
+canvas.addEventListener('mouseleave', () => { document.getElementById('hex-tooltip').style.display='none'; });
+
+canvas.addEventListener('mousedown', handleInput);
+canvas.addEventListener('touchend', (e) => {
+    e.preventDefault();
+    const t = e.changedTouches[0];
+    const rect = canvas.getBoundingClientRect();
+    handleInput({clientX:t.clientX, clientY:t.clientY, rect});
+}, {passive:false});
+
+function handleInput(e) {
+    if (isAnimating) return;
+    const player = players[currentPlayerIdx];
+    if (player.type!=='human') return;
+    const rect = canvas.getBoundingClientRect();
+    const coord = pixelToHex(e.clientX-rect.left, e.clientY-rect.top);
+    const clickedHex = map.get(`${coord.q},${coord.r}`);
+    if (!clickedHex) return;
+
+    if (!selectedHex) {
+        if (clickedHex.owner===player.id) { selectedHex = clickedHex; drawMap(); updateHUD(); }
+    } else {
+        if (selectedHex===clickedHex) {
+            // Fortify
+            if (actionPoints>0) {
+                clickedHex.troops++;
+                actionPoints--;
+                log(`${player.name} fortified (${clickedHex.q},${clickedHex.r})`, 'fortify');
+                if (actionPoints===0) selectedHex=null;
+                drawMap(); updateHUD();
+                flashScreen('attack-flash');
+            }
+        } else if (hexDistance(selectedHex,clickedHex)===1 && clickedHex.owner!==player.id) {
+            // Invade
+            if (actionPoints>0 && selectedHex.troops>1) {
+                executeCombat(selectedHex, clickedHex, player);
+                actionPoints--;
+                if (actionPoints===0) selectedHex=null;
+                drawMap(); updateHUD();
+            } else if (selectedHex.troops<=1) {
+                setBanner('Need more than 1 troop to invade!', 'danger');
+            }
+        } else if (clickedHex.owner===player.id) {
+            selectedHex = clickedHex; drawMap(); updateHUD();
+        } else {
+            selectedHex = null; drawMap(); updateHUD();
+        }
+    }
+}
+
+function setBanner(msg, cls='') {
+    const b = document.getElementById('action-banner');
+    b.textContent = msg; b.className = cls;
+    setTimeout(()=>updateActionBanner(), 2000);
+}
+
+function flashScreen(cls) {
+    const f = document.getElementById('combat-flash');
+    f.className = cls;
+    setTimeout(()=>f.className='', 250);
+}
+
+function executeCombat(source, target, player) {
+    const atkRoll = Math.floor(Math.random()*3)+source.troops;
+    const defRoll = Math.floor(Math.random()*3)+target.troops;
+    if (atkRoll>defRoll) {
+        log(`⚔ ${player.name} conquered! (${atkRoll} vs ${defRoll})`, 'success');
+        target.owner  = source.owner;
+        target.troops = Math.max(1, source.troops-1);
+        source.troops = 1;
+        selectedHex   = target;
+        flashScreen('success-flash');
+    } else {
+        log(`✗ ${player.name} repelled. (${atkRoll} vs ${defRoll})`, 'attack');
+        source.troops = 1;
+        flashScreen('attack-flash');
+    }
+}
+
+// ═══════════════════════════════════════════════════════
+//  AI
+// ═══════════════════════════════════════════════════════
+function playAI() {
+    const player = players[currentPlayerIdx];
+    if (actionPoints<=0) { isAnimating=false; endTurn(); return; }
+    isAnimating = true;
+
+    const ownHexes = Array.from(map.values()).filter(h=>h.owner===player.id);
+    let moves = [];
+
+    for (let hex of ownHexes) {
+        const ns = getNeighbors(hex.q,hex.r).map(n=>map.get(`${n.q},${n.r}`)).filter(Boolean);
+        let threat=0, canAtk=[];
+        for (let n of ns) {
+            if (n.owner!==player.id) {
+                threat+=n.troops;
+                if (hex.troops>1&&hex.troops>n.troops) canAtk.push(n);
+            }
+        }
+        for (let t of canAtk) moves.push({type:'attack',source:hex,target:t,score:(hex.troops-t.troops)*10});
+        if (threat>0) moves.push({type:'fortify',target:hex,score:threat-hex.troops});
+    }
+    moves.sort((a,b)=>b.score-a.score);
+
+    if (moves.length>0) {
+        const best = moves[0];
+        selectedHex = best.type==='attack'?best.source:best.target;
+        drawMap(); updateHUD();
+        setTimeout(()=>{
+            if (best.type==='attack') {
+                executeCombat(best.source,best.target,player);
+            } else {
+                best.target.troops++;
+                log(`${player.name} reinforced border`, 'fortify');
+            }
+            actionPoints--;
+            selectedHex=null; drawMap(); updateHUD();
+            finalizeAIMove();
+        }, 450);
+    } else {
+        if (ownHexes.length>0) {
+            ownHexes[Math.floor(Math.random()*ownHexes.length)].troops++;
+            actionPoints--;
+        } else { actionPoints=0; }
+        drawMap(); updateHUD();
+        finalizeAIMove();
+    }
+}
+
+function finalizeAIMove() {
+    selectedHex = null; drawMap();
+    if (actionPoints>0) setTimeout(playAI, 350);
+    else { isAnimating=false; setTimeout(endTurn, 500); }
+}
+
+// ═══════════════════════════════════════════════════════
+//  UI FLOW
+// ═══════════════════════════════════════════════════════
+function buildPlayerPreview() {
+    const h = parseInt(document.getElementById('human-count').value);
+    const a = parseInt(document.getElementById('ai-count').value);
+    const preview = document.getElementById('player-preview');
+    preview.innerHTML = '';
+    let idx = 1;
+    for (let i=0;i<h;i++,idx++) {
+        const el = document.createElement('div');
+        el.className='player-badge';
+        el.style.cssText=`background:rgba(${hexToRgb(PLAYER_COLORS[idx])},0.15);border-color:${PLAYER_COLORS[idx]}40;`;
+        el.innerHTML=`<div class="dot" style="background:${PLAYER_COLORS[idx]}"></div> Player ${i+1}`;
+        preview.appendChild(el);
+    }
+    for (let i=0;i<a;i++,idx++) {
+        const el = document.createElement('div');
+        el.className='player-badge';
+        el.style.cssText=`background:rgba(${hexToRgb(PLAYER_COLORS[idx])},0.12);border-color:${PLAYER_COLORS[idx]}30;`;
+        el.innerHTML=`<div class="dot" style="background:${PLAYER_COLORS[idx]}"></div> AI ${i+1}`;
+        preview.appendChild(el);
+    }
+}
+function hexToRgb(hex) {
+    const r=parseInt(hex.slice(1,3),16), g=parseInt(hex.slice(3,5),16), b=parseInt(hex.slice(5,7),16);
+    return `${r},${g},${b}`;
+}
+
+['human-count','ai-count','map-size'].forEach(id=>document.getElementById(id).addEventListener('change', buildPlayerPreview));
+buildPlayerPreview();
+
+function launchGame() {
+    const h = parseInt(document.getElementById('human-count').value);
+    const a = parseInt(document.getElementById('ai-count').value);
+    const r = parseInt(document.getElementById('map-size').value);
+    document.getElementById('homepage').style.display = 'none';
+    document.getElementById('game-wrapper').classList.add('visible');
+    startGame(h, a, r);
+}
+
+function replayGame() {
+    closeModals();
+    const h = parseInt(document.getElementById('human-count').value)||1;
+    const a = parseInt(document.getElementById('ai-count').value)||3;
+    const r = parseInt(document.getElementById('map-size').value)||5;
+    startGame(h, a, r);
+}
+
+function goHome() {
+    closeModals();
+    document.getElementById('game-wrapper').classList.remove('visible');
+    document.getElementById('homepage').style.display = 'flex';
+    buildPlayerPreview();
+}
+
+function showWin(winner) {
+    document.getElementById('win-title').textContent = winner.name + ' Wins!';
+    document.getElementById('win-sub').textContent = `The ${winner.type==='ai'?'AI commander':'commander'} has conquered the world`;
+    document.getElementById('win-icon').textContent = winner.type==='ai'?'🤖':'👑';
+    document.getElementById('win-modal').classList.add('open');
+}
+
+function showMenu() { document.getElementById('menu-modal').classList.add('open'); }
+function closeMenu() { document.getElementById('menu-modal').classList.remove('open'); }
+function closeModals() {
+    document.querySelectorAll('.modal-overlay').forEach(m=>m.classList.remove('open'));
+}
+
+// Close menu on overlay click
+document.querySelectorAll('.modal-overlay').forEach(m => {
+    m.addEventListener('click', e => { if (e.target===m) m.classList.remove('open'); });
+});
+
+function togglePanel() {
+    document.getElementById('side-panel').classList.toggle('open');
+}
+
+// Init
+window.onload = () => {
+    buildPlayerPreview();
+};
+</script>
+</body>
+</html>
